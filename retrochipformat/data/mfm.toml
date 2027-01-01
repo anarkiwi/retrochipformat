@@ -1,0 +1,37 @@
+# IBM MFM framing of sectors.
+source = "https://info-coach.fr/atari/documents/_mydoc/WD1772-JLG.pdf"
+endian = "big"
+
+# A field is sync_zeros zero bytes, sync_count sync bytes, its mark and its bytes. The CRC
+# starts with the sync bytes. A sector has 128 << size_code bytes.
+[record.id]
+size = 0x07
+[record.id.fields]
+mark = [0x00, "u8", 0xFE]
+cylinder = [0x01, "u8"]
+head = [0x02, "u8"]
+sector = [0x03, "u8"]
+size_code = [0x04, "u8"]
+crc = [0x05, "u16"]
+
+[values.mark]
+deleted_data = 0xF8
+data = 0xFB
+index = 0xFC
+id = 0xFE
+
+# The index mark has its own sync byte. The cells are those of a sync byte with a clock left
+# out, clock first. crc_sync is the CRC after three sync bytes, and gap2 lies between an ID
+# and the zeros of its data.
+[constants]
+sync = ["u8", 0xA1]
+sync_cells = ["u16", 0x4489]
+index_sync = ["u8", 0xC2]
+index_sync_cells = ["u16", 0x5224]
+sync_count = ["u8", 3]
+sync_zeros = ["u8", 12]
+gap_byte = ["u8", 0x4E]
+gap2 = ["u8", 22]
+crc_polynomial = ["u16", 0x1021]
+crc_start = ["u16", 0xFFFF]
+crc_sync = ["u16", 0xCDB4]

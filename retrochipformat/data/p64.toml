@@ -1,0 +1,50 @@
+# P64 flux pulse images.
+source = "https://vice-emu.sourceforge.io/vice_17.html"
+endian = "little"
+
+# size and crc, a CRC-32, are of everything after the header.
+[record.header]
+size = 0x18
+[record.header.fields]
+magic = [0x00, "8s", "P64-1541"]
+version = [0x08, "u32", 0]
+flags = [0x0C, "u32"]
+size = [0x10, "u32"]
+crc = [0x14, "u32"]
+[record.header.parts]
+chunks = { record = "chunk", count = "rest", step = "length+12" }
+
+# The tag HTP is followed by an index: its halftrack, and side 1's high bit. An empty chunk
+# DONE is the last.
+[record.chunk]
+size = 0x0C
+[record.chunk.fields]
+tag = [0x00, "3s"]
+index = [0x03, "u8"]
+length = [0x04, "u32"]
+chunk_crc = [0x08, "u32"]
+[record.chunk.parts]
+data = { bytes = "length" }
+
+# What an HTP chunk holds: pulses, range-coded.
+[record.pulses]
+size = 0x08
+[record.pulses.fields]
+count = [0x00, "u32"]
+coded_size = [0x04, "u32"]
+[record.pulses.parts]
+coded = { bytes = "coded_size" }
+
+[bits.flags]
+write_protected = 1
+double_sided = 2
+
+[bits.index]
+side = 0x80
+
+# Positions are in clocks from the index, and are below revolution_clocks.
+[constants]
+pulses_tag = ["3s", "HTP"]
+end_tag = ["4s", "DONE"]
+clock_hz = ["u32", 16_000_000]
+revolution_clocks = ["u32", 3_200_000]

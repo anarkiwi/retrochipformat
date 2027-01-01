@@ -56,12 +56,7 @@ impl Release {
         let data = data.get(..Self::SIZE)?;
         let record = Self {
             release_magic: bytes(data, 0),
-            version: [
-                u8::from_le_bytes(bytes(data, 13)),
-                u8::from_le_bytes(bytes(data, 14)),
-                u8::from_le_bytes(bytes(data, 15)),
-                u8::from_le_bytes(bytes(data, 16)),
-            ],
+            version: core::array::from_fn(|i| u8::from_le_bytes(bytes(data, 13 + i))),
             revision: u32::from_le_bytes(bytes(data, 17)),
         };
         (Self::RELEASE_MAGIC.contains(&record.release_magic)).then_some(record)
@@ -70,10 +65,9 @@ impl Release {
     pub fn to_bytes(&self) -> [u8; Self::SIZE] {
         let mut out = [0; Self::SIZE];
         put(&mut out, 0, &self.release_magic);
-        put(&mut out, 13, &self.version[0].to_le_bytes());
-        put(&mut out, 14, &self.version[1].to_le_bytes());
-        put(&mut out, 15, &self.version[2].to_le_bytes());
-        put(&mut out, 16, &self.version[3].to_le_bytes());
+        for (i, value) in self.version.iter().enumerate() {
+            put(&mut out, 13 + i, &value.to_le_bytes());
+        }
         put(&mut out, 17, &self.revision.to_le_bytes());
         out
     }
@@ -145,12 +139,7 @@ impl Cia {
             ddrb: u8::from_le_bytes(bytes(data, 3)),
             ta: u16::from_le_bytes(bytes(data, 4)),
             tb: u16::from_le_bytes(bytes(data, 6)),
-            tod: [
-                u8::from_le_bytes(bytes(data, 8)),
-                u8::from_le_bytes(bytes(data, 9)),
-                u8::from_le_bytes(bytes(data, 10)),
-                u8::from_le_bytes(bytes(data, 11)),
-            ],
+            tod: core::array::from_fn(|i| u8::from_le_bytes(bytes(data, 8 + i))),
             sdr: u8::from_le_bytes(bytes(data, 12)),
             icr_mask: u8::from_le_bytes(bytes(data, 13)),
             cra: u8::from_le_bytes(bytes(data, 14)),
@@ -158,12 +147,7 @@ impl Cia {
             ta_latch: u16::from_le_bytes(bytes(data, 16)),
             tb_latch: u16::from_le_bytes(bytes(data, 18)),
             icr: u8::from_le_bytes(bytes(data, 20)),
-            tod_alarm: [
-                u8::from_le_bytes(bytes(data, 23)),
-                u8::from_le_bytes(bytes(data, 24)),
-                u8::from_le_bytes(bytes(data, 25)),
-                u8::from_le_bytes(bytes(data, 26)),
-            ],
+            tod_alarm: core::array::from_fn(|i| u8::from_le_bytes(bytes(data, 23 + i))),
             ta_state: u16::from_le_bytes(bytes(data, 41)),
             tb_state: u16::from_le_bytes(bytes(data, 43)),
             irq: u8::from_le_bytes(bytes(data, 47)),
@@ -179,10 +163,9 @@ impl Cia {
         put(&mut out, 3, &self.ddrb.to_le_bytes());
         put(&mut out, 4, &self.ta.to_le_bytes());
         put(&mut out, 6, &self.tb.to_le_bytes());
-        put(&mut out, 8, &self.tod[0].to_le_bytes());
-        put(&mut out, 9, &self.tod[1].to_le_bytes());
-        put(&mut out, 10, &self.tod[2].to_le_bytes());
-        put(&mut out, 11, &self.tod[3].to_le_bytes());
+        for (i, value) in self.tod.iter().enumerate() {
+            put(&mut out, 8 + i, &value.to_le_bytes());
+        }
         put(&mut out, 12, &self.sdr.to_le_bytes());
         put(&mut out, 13, &self.icr_mask.to_le_bytes());
         put(&mut out, 14, &self.cra.to_le_bytes());
@@ -190,10 +173,9 @@ impl Cia {
         put(&mut out, 16, &self.ta_latch.to_le_bytes());
         put(&mut out, 18, &self.tb_latch.to_le_bytes());
         put(&mut out, 20, &self.icr.to_le_bytes());
-        put(&mut out, 23, &self.tod_alarm[0].to_le_bytes());
-        put(&mut out, 24, &self.tod_alarm[1].to_le_bytes());
-        put(&mut out, 25, &self.tod_alarm[2].to_le_bytes());
-        put(&mut out, 26, &self.tod_alarm[3].to_le_bytes());
+        for (i, value) in self.tod_alarm.iter().enumerate() {
+            put(&mut out, 23 + i, &value.to_le_bytes());
+        }
         put(&mut out, 41, &self.ta_state.to_le_bytes());
         put(&mut out, 43, &self.tb_state.to_le_bytes());
         put(&mut out, 47, &self.irq.to_le_bytes());

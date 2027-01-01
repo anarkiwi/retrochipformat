@@ -10,6 +10,13 @@ TOML file naming its records, fields, constants and how its parts are found.
 | T64 tape containers | `t64.read` | `t64` |
 | PC64 files (`.p00`) | `layout("p00")` | `p00` |
 | D64, D71 and D81 disks | `disk.read_directory`, `disk.read_files`, `disk.new`, `disk.write_file` | `cbmdos` (directory entries) |
+| G64 and G71 track images | `g64.read`, `g64.write` | `g64` |
+| NIB and NB2 captures | `nib.read`, `nib.write` | `nib` |
+| SuperCard Pro flux images | `scp.read`, `scp.write` (needs numpy) | `scp` |
+| P64 flux images | `p64.read`, `p64.write` (pulses stay range-coded) | `p64` |
+| KryoFlux streams | `layout("kryoflux")` | `kryoflux` |
+| ImageDisk images (`.imd`) | `imd.read`, `imd.write` | `imd` |
+| Commodore GCR and IBM MFM | `layout("gcr")`, `layout("mfm")` | `gcr`, `mfm` |
 | VICE snapshots | `vsf.read`, `vsf.chip` | `vsf` |
 | AY/EMUL music | `ay.read` | `ay` |
 | Atari 7800 cartridges (`.a78`) | `layout("a78")` | `a78` |
@@ -22,7 +29,7 @@ machines' hardware is in [retrochipmap](https://github.com/anarkiwi/retrochipmap
 ## Python
 
 ```sh
-pip install retrochipformat          # or retrochipformat[numpy] for TAP
+pip install retrochipformat          # or retrochipformat[numpy] for TAP and SCP
 ```
 
 ```python
@@ -48,7 +55,7 @@ mine.records["header"].pack(version=2)
 `no_std`, without dependencies or allocation: one struct per record.
 
 ```toml
-retrochipformat = { git = "https://github.com/anarkiwi/retrochipformat", tag = "v0.3.0" }
+retrochipformat = { git = "https://github.com/anarkiwi/retrochipformat", tag = "v0.4.0" }
 ```
 
 ```rust
@@ -62,4 +69,5 @@ fn is_pal(image: &[u8]) -> Option<bool> {
 ## Documentation
 
 - [Layout files](docs/layouts.md)
+- [Disk track images](docs/tracks.md)
 - [Development](docs/development.md)

@@ -11,6 +11,7 @@ INTEGERS = {"u8": "B", "s8": "b", "u16": "H", "s16": "h", "u32": "I", "s32": "i"
 RELATIVE = "rel16"
 _TYPE = re.compile(r"(?:(\d+)s|(\w+?)(?:\[(\d+)\])?)")
 _TERM = re.compile(r"(\w+?)(?:\+(\d+))?")
+_NAME = re.compile(r"(\w+)")
 _PART_KEYS = {"record", "bytes", "at", "count", "step", "stop"}
 
 
@@ -71,6 +72,8 @@ class Record:
     ):  # pylint: disable=too-many-positional-arguments
         self.name, self.size, self.order, self.parts = name, size, order, parts
         self.fields = {key: Field(key, *row) for key, row in fields.items()}
+        if "at" in self.fields:
+            raise FormatError(f"{name}: a field cannot be named at, which is a record's position")
         end = 0
         for field in sorted(self.fields.values(), key=lambda f: f.offset):
             if field.offset < end or field.offset + field.size > size:
@@ -140,11 +143,13 @@ def _term(spec, node):
     return node[name] + int(more or 0)
 
 
-class Layout:
+class Layout:  # pylint: disable=too-many-instance-attributes
     """A file format: :attr:`records`, the one the file starts with, and named numbers.
 
     ``values`` maps a field to ``{name: number}`` of what it may hold and ``bits`` to
-    ``{name: mask}`` of its flags. :attr:`extra` holds the file's other tables.
+    ``{name: mask}`` of its flags. :attr:`constants` are the format's other :class:`Field`
+    types and values, which :meth:`constant` gives by name. :attr:`extra` holds the file's other
+    tables.
     """
 
     def __init__(self, name, table):
@@ -156,7 +161,11 @@ class Layout:
         }
         self.root = self.records[table.get("root", next(iter(self.records)))]
         self.values, self.bits = table.get("values", {}), table.get("bits", {})
-        known = {"source", "endian", "root", "record", "values", "bits"}
+        self.constants = {
+            name: Field(name, 0, kind, [tuple(value) if isinstance(value, list) else value])
+            for name, (kind, value) in table.get("constants", {}).items()
+        }
+        known = {"source", "endian", "root", "record", "values", "bits", "constants"}
         self.extra = {key: value for key, value in table.items() if key not in known}
         for record in self.records.values():
             self._check(record, ())
@@ -180,10 +189,16 @@ class Layout:
                 if part["record"] not in self.records:
                     raise FormatError(f"{record.name}.{name}: no record {part['record']!r}")
                 child = self.records[part["record"]]
-                for key in ("step", "stop"):
-                    if isinstance(part.get(key), str) and part[key] not in child.fields:
-                        raise FormatError(f"{record.name}.{name}: no field {part[key]!r}")
+                for key, pattern in (("step", _TERM), ("stop", _NAME)):
+                    if isinstance(term := part.get(key), str):
+                        match = pattern.fullmatch(term)
+                        if not match or match[1] not in child.fields:
+                            raise FormatError(f"{record.name}.{name}: no field {term!r}")
                 self._check(child, (*above, record.name))
+
+    def constant(self, name):
+        """The value of a constant: an integer, a tuple of them, or bytes."""
+        return self.constants[name].default()
 
     def read(self, data, record=None) -> Node:
         """All of ``data``, which must keep to the layout exactly, as the first record or as

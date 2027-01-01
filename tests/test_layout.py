@@ -97,6 +97,7 @@ def test_read_is_strict(demo, data):
     "old, new",
     [
         ('"s8"', '"f8"'),
+        ("colours = ", "at = "),
         ('[6, "u16"]', '[3, "u16"]'),
         ('[6, "u16"]', '[11, "u16"]'),
         ('["SAVE", "LOAD"]', '"SAV"'),

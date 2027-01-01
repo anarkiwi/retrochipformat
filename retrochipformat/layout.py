@@ -72,6 +72,8 @@ class Record:
     ):  # pylint: disable=too-many-positional-arguments
         self.name, self.size, self.order, self.parts = name, size, order, parts
         self.fields = {key: Field(key, *row) for key, row in fields.items()}
+        if "at" in self.fields:
+            raise FormatError(f"{name}: a field cannot be named at, which is a record's position")
         end = 0
         for field in sorted(self.fields.values(), key=lambda f: f.offset):
             if field.offset < end or field.offset + field.size > size:

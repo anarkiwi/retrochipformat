@@ -33,6 +33,8 @@ packed = 0x8000
 clock_hz = ["u32", 40_000_000]
 ```
 
+A field cannot be named `at`, which is a record's position.
+
 ## Fields
 
 | Type | Value |

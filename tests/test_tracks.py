@@ -295,12 +295,22 @@ def test_p64():
     assert p64.read(_p64((b"NOTE", b"x")) + b"more").tracks == {}
 
 
+@pytest.mark.parametrize("size", [1, 11])
+def test_p64_leftover_bytes_are_ignored(size):
+    body = _p64((b"HTP\x24", _words(7, 3) + b"abc"))[24:] + b"\xff" * size
+    data = b"P64-1541" + _words(0, 0, len(body), crc32(body)) + body
+    assert p64.read(data).tracks == {(0, 36): p64.Pulses(7, b"abc")}
+
+
 def test_p64_refusals():
     good = _p64((b"HTP\x24", _words(7, 3) + b"abc"))
     chunk = bytearray(good[24:])
     chunk[8] ^= 1
     resigned = good[:16] + _words(len(chunk), crc32(chunk)) + chunk
-    for data in (good[:-1], good[:40] + b"X" + good[41:], good[:20], b"P65" + good[3:], resigned):
+    short = good[24:-13]
+    short = good[:16] + _words(len(short), crc32(short)) + short
+    bad = (good[:-1], good[:40] + b"X" + good[41:], good[:20], b"P65" + good[3:], resigned, short)
+    for data in bad:
         with pytest.raises(FormatError):
             p64.read(data)
     with pytest.raises(FormatError):

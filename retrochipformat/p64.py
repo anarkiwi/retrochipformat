@@ -28,19 +28,25 @@ class P64(NamedTuple):
 
 
 def read(data) -> P64:
-    """The halftracks of P64 image ``data``, whose CRCs must be right."""
+    """The halftracks of P64 image ``data``, whose CRCs must be right.
+
+    Bytes after the last chunk that are too few for another are ignored.
+    """
     data = bytes(data)
     head = _HEADER.unpack(data)
     data = data[: _HEADER.size + head["size"]]
     body = data[_HEADER.size :]
     if len(body) != head["size"] or crc32(body) != head["crc"]:
         raise FormatError("the P64 image is truncated or its CRC is wrong")
-    tracks = {}
-    for chunk in _LAYOUT.read(data)["chunks"]:
-        if crc32(chunk["data"]) != chunk["chunk_crc"]:
-            raise FormatError(f"the CRC of the P64 chunk at {chunk.at} is wrong")
+    tracks, at = {}, _HEADER.size
+    while at + _CHUNK.size <= len(data):
+        chunk, start = _CHUNK.unpack(data, at), at + _CHUNK.size
+        at = start + chunk["length"]
+        coded = data[start:at]
+        if len(coded) != chunk["length"] or crc32(coded) != chunk["chunk_crc"]:
+            raise FormatError(f"the P64 chunk at {chunk.at} is truncated or its CRC is wrong")
         if chunk["tag"] == _TAG:
-            row = _LAYOUT.read(chunk["data"], "pulses")
+            row = _LAYOUT.read(coded, "pulses")
             tracks[divmod(chunk["index"], _SIDE)] = Pulses(row["count"], row["coded"])
     return P64(tracks, head["flags"])
 

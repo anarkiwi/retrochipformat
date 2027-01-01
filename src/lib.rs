@@ -6,6 +6,7 @@ pub mod ay;
 pub mod cbmdos;
 pub mod crt;
 pub mod p00;
+pub mod petscii;
 pub mod t64;
 pub mod tap;
 pub mod vec;

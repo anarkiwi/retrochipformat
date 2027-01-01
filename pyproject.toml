@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "retrochipformat"
-version = "0.2.0"
+version = "0.3.0"
 description = "Binary file layouts of retro machines: cartridge, disk, tape, snapshot and music files"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -39,7 +39,7 @@ dev = [
 packages = ["retrochipformat"]
 
 [tool.setuptools.package-data]
-retrochipformat = ["py.typed", "data/*.toml"]
+retrochipformat = ["py.typed", "data/*.toml", "data/text/*.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

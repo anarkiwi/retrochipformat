@@ -2,6 +2,7 @@
 source = "https://vice-emu.sourceforge.io/vice_17.html"
 endian = "little"
 
+# The second signature is the C16's, whatever the version. Other platforms have the first.
 [record.header]
 size = 0x14
 [record.header.fields]

@@ -8,7 +8,7 @@ from .layout import FormatError, layout
 
 _LAYOUT = layout("tap")
 _HEADER = _LAYOUT.records["header"]
-#: The signatures of versions 0 and 1, and of version 2.
+#: The signature of the C16's images, second, and of every other platform's.
 MAGICS = _HEADER.fields["magic"].allowed
 #: Platforms and video standards by name.
 PLATFORMS, VIDEO = _LAYOUT.values["platform"], _LAYOUT.values["video"]
@@ -85,7 +85,8 @@ def write(tap: Tap) -> bytes:
         for k in range(3):
             body[at + 1 + k] = (long >> (8 * k)) & 0xFF
     fields = {"version": tap.version, "platform": tap.platform, "video": tap.video}
-    head = _HEADER.pack(magic=MAGICS[tap.version == 2], length=body.size, **fields)
+    magic = MAGICS[tap.platform == PLATFORMS["c16"]]
+    head = _HEADER.pack(magic=magic, length=body.size, **fields)
     return head + body.tobytes()
 
 

@@ -1,0 +1,33 @@
+# T64 tape containers.
+source = "https://vice-emu.sourceforge.io/vice_17.html"
+endian = "little"
+
+[record.header]
+size = 0x40
+[record.header.fields]
+magic = [0x00, "3s", "C64"]
+signature = [0x03, "29s"]
+version = [0x20, "u16"]
+slots = [0x22, "u16"]
+used = [0x24, "u16"]
+description = [0x28, "24s"]
+[record.header.parts]
+entries = { record = "entry", count = "slots" }
+
+[record.entry]
+size = 0x20
+[record.entry.fields]
+kind = [0x00, "u8"]
+file_type = [0x01, "u8"]
+start = [0x02, "u16"]
+end = [0x04, "u16"]
+offset = [0x08, "u32"]
+name = [0x10, "16s"]
+
+[values.kind]
+free = 0
+file = 1
+file_with_header = 2
+snapshot = 3
+block = 4
+stream = 5

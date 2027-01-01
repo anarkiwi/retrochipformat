@@ -1,0 +1,81 @@
+# Atari 7800 cartridge images.
+source = "https://7800.8bitdev.org/index.php/A78_Header_Specification"
+endian = "big"
+
+[record.header]
+size = 0x80
+[record.header.fields]
+version = [0x00, "u8"]
+magic = [0x01, "9s", "ATARI7800"]
+title = [0x11, "32s"]
+size = [0x31, "u32"]
+cart_type = [0x35, "u16"]
+controllers = [0x37, "u8[2]"]
+tv_type = [0x39, "u8"]
+save_device = [0x3A, "u8"]
+passthrough = [0x3F, "u8"]
+mapper = [0x40, "u8"]
+mapper_options = [0x41, "u8"]
+audio = [0x42, "u16"]
+interrupt = [0x44, "u16"]
+end_magic = [0x64, "28s"]
+[record.header.parts]
+rom = { bytes = "size" }
+
+[bits.cart_type]
+pokey_4000 = 0x0001
+supergame = 0x0002
+supergame_ram_4000 = 0x0004
+rom_4000 = 0x0008
+bank6_4000 = 0x0010
+banked_ram = 0x0020
+pokey_450 = 0x0040
+mirror_ram_4000 = 0x0080
+activision = 0x0100
+absolute = 0x0200
+pokey_440 = 0x0400
+ym2151_460 = 0x0800
+souper = 0x1000
+banksets = 0x2000
+halt_banked_ram = 0x4000
+pokey_800 = 0x8000
+
+[bits.tv_type]
+pal = 1
+composite = 2
+multi_region = 4
+
+[bits.save_device]
+hsc = 1
+savekey = 2
+
+[bits.passthrough]
+xm = 1
+
+[bits.interrupt]
+pokey1 = 1
+pokey2 = 2
+ym2151 = 4
+
+[values.controllers]
+none = 0
+joystick_7800 = 1
+lightgun = 2
+paddle = 3
+trakball = 4
+joystick_2600 = 5
+driving_2600 = 6
+keypad_2600 = 7
+mouse_st = 8
+mouse_amiga = 9
+savekey = 10
+snes2atari = 11
+mega7800 = 12
+
+# Header version 4 on, as are mapper_options, audio and interrupt.
+[values.mapper]
+linear = 0
+supergame = 1
+activision = 2
+absolute = 3
+souper = 4

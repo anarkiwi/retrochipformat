@@ -1,0 +1,12 @@
+# PC64 files: P00, S00, U00 and R00.
+source = "https://vice-emu.sourceforge.io/vice_17.html"
+endian = "little"
+
+[record.header]
+size = 0x1A
+[record.header.fields]
+magic = [0x00, "8s", "C64File\u0000"]
+name = [0x08, "16s"]
+record_length = [0x19, "u8"]
+[record.header.parts]
+data = { bytes = "rest" }

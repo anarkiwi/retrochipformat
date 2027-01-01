@@ -1,0 +1,126 @@
+# CRT cartridge images.
+source = "https://vice-emu.sourceforge.io/vice_17.html"
+endian = "big"
+
+[record.header]
+size = 0x40
+[record.header.fields]
+magic = [0x00, "16s", ["C64 CARTRIDGE   ", "C128 CARTRIDGE  ", "CBM2 CARTRIDGE  ", "VIC20 CARTRIDGE ", "PLUS4 CARTRIDGE "]]
+length = [0x10, "u32"]
+version = [0x14, "u16"]
+hw_type = [0x16, "u16"]
+exrom = [0x18, "u8"]
+game = [0x19, "u8"]
+subtype = [0x1A, "u8"]
+name = [0x20, "32s"]
+[record.header.parts]
+chips = { record = "chip", at = "length", count = "rest", step = "length" }
+
+[record.chip]
+size = 0x10
+[record.chip.fields]
+magic = [0x00, "4s", "CHIP"]
+length = [0x04, "u32"]
+kind = [0x08, "u16"]
+bank = [0x0A, "u16"]
+addr = [0x0C, "u16"]
+size = [0x0E, "u16"]
+[record.chip.parts]
+data = { bytes = "size" }
+
+[values.kind]
+rom = 0
+ram = 1
+flash = 2
+eeprom = 3
+
+# The C64's; other machines number theirs separately.
+[values.hw_type]
+generic = 0
+action_replay = 1
+kcs_power_cartridge = 2
+final_cartridge_iii = 3
+simons_basic = 4
+ocean = 5
+expert_cartridge = 6
+fun_play = 7
+super_games = 8
+atomic_power = 9
+epyx_fastload = 10
+westermann_learning = 11
+rex_utility = 12
+final_cartridge_i = 13
+magic_formel = 14
+c64_game_system = 15
+warp_speed = 16
+dinamic = 17
+zaxxon = 18
+magic_desk = 19
+super_snapshot_v5 = 20
+comal_80 = 21
+structured_basic = 22
+ross = 23
+dela_ep64 = 24
+dela_ep7x8 = 25
+dela_ep256 = 26
+rex_ep256 = 27
+mikro_assembler = 28
+final_cartridge_plus = 29
+action_replay_4 = 30
+stardos = 31
+easyflash = 32
+easyflash_xbank = 33
+capture = 34
+action_replay_3 = 35
+retro_replay = 36
+mmc64 = 37
+mmc_replay = 38
+ide64 = 39
+super_snapshot_v4 = 40
+ieee_488 = 41
+game_killer = 42
+prophet64 = 43
+exos = 44
+freeze_frame = 45
+freeze_machine = 46
+snapshot64 = 47
+super_explode_v5_0 = 48
+magic_voice = 49
+action_replay_2 = 50
+mach_5 = 51
+diashow_maker = 52
+pagefox = 53
+kingsoft = 54
+silverrock_128k_cartridge = 55
+formel_64 = 56
+rgcd = 57
+rr_net_mk3 = 58
+easycalc = 59
+gmod2 = 60
+max_basic = 61
+gmod3 = 62
+zipp_code_48 = 63
+blackbox_v8 = 64
+blackbox_v3 = 65
+blackbox_v4 = 66
+rex_ram_floppy = 67
+bis_plus = 68
+sd_box = 69
+multimax = 70
+blackbox_v9 = 71
+lt_kernal_host_adaptor = 72
+ramlink = 73
+drean = 74
+ieee_flash_64 = 75
+turtle_graphics_ii = 76
+freeze_frame_mk2 = 77
+partner_64 = 78
+hyper_basic = 79
+universal_cartridge_1 = 80
+universal_cartridge_1_5 = 81
+universal_cartridge_2 = 82
+bmp_data_turbo_2000 = 83
+profi_dos = 84
+magic_desk_16 = 85
+protovision_megabyter = 86
+magic_desk_plus = 87

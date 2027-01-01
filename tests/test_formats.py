@@ -144,19 +144,20 @@ def test_tap_versions():
     assert tap.read(_tap(0, body)).durations.tolist() == [384, 2048, 8, 16, 2048, 528]
     one = tap.read(_tap(1, body))
     assert one.durations.tolist() == [384, 0x000201, 528] and tap.full_waves(one) is one.durations
-    half = tap.read(_tap(2, [1, 2, 3], magic=b"C16-TAPE-RAW"))
+    half = tap.read(_tap(2, [1, 2, 3]))
     assert tap.full_waves(half).tolist() == [24, 24]
     assert tap.read(_tap(1, [5], length=99)).durations.tolist() == [40]
     assert tap.read(_tap(1, [5, 6], length=1)).durations.tolist() == [40]
 
 
 @pytest.mark.parametrize("version", [1, 2])
-def test_tap_round_trip(version):
+@pytest.mark.parametrize("platform, magic", [(0, b"C64"), (1, b"C64"), (2, b"C16")])
+def test_tap_round_trip(version, platform, magic):
     cycles = np.array([8, 2040, 2041, 2048, 1, 0xFFFFFF, 0x010000, 16])
-    data = tap.write(tap.Tap(version, 2, 1, cycles))
+    data = tap.write(tap.Tap(version, platform, 1, cycles))
     back = tap.read(data)
-    assert back[:3] == (version, 2, 1) and back.durations.tolist() == cycles.tolist()
-    assert tap.write(back) == data and data[:3] == (b"C64", b"C16")[version - 1]
+    assert back[:3] == (version, platform, 1) and back.durations.tolist() == cycles.tolist()
+    assert tap.write(back) == data and data[:3] == magic
 
 
 def test_tap_version_0_rounds_and_overflows():

@@ -144,7 +144,7 @@ class Layout:
     """A file format: :attr:`records`, the one the file starts with, and named numbers.
 
     ``values`` maps a field to ``{name: number}`` of what it may hold and ``bits`` to
-    ``{name: mask}`` of its flags.
+    ``{name: mask}`` of its flags. :attr:`extra` holds the file's other tables.
     """
 
     def __init__(self, name, table):
@@ -156,6 +156,8 @@ class Layout:
         }
         self.root = self.records[table.get("root", next(iter(self.records)))]
         self.values, self.bits = table.get("values", {}), table.get("bits", {})
+        known = {"source", "endian", "root", "record", "values", "bits"}
+        self.extra = {key: value for key, value in table.items() if key not in known}
         for record in self.records.values():
             self._check(record, ())
 
@@ -183,9 +185,10 @@ class Layout:
                         raise FormatError(f"{record.name}.{name}: no field {part[key]!r}")
                 self._check(child, (*above, record.name))
 
-    def read(self, data) -> Node:
-        """All of ``data``, which must keep to the layout exactly."""
-        return self._node(bytes(data), self.root, 0)
+    def read(self, data, record=None) -> Node:
+        """All of ``data``, which must keep to the layout exactly, as the first record or as
+        the one named ``record``."""
+        return self._node(bytes(data), self.records[record] if record else self.root, 0)
 
     def _node(self, data, record, at):
         node = record.unpack(data, at)

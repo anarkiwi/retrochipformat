@@ -1,0 +1,115 @@
+# VICE snapshots.
+source = "https://github.com/VICE-Team/svn-mirror/tree/main/vice/src"
+endian = "little"
+
+[record.header]
+size = 0x25
+[record.header.fields]
+magic = [0x00, "19s", "VICE Snapshot File\u001A"]
+major = [0x13, "u8"]
+minor = [0x14, "u8"]
+machine = [0x15, "16s"]
+
+# Follows the header in files of newer versions.
+[record.release]
+size = 0x15
+[record.release.fields]
+release_magic = [0x00, "13s", "VICE Version\u001A"]
+version = [0x0D, "u8[4]"]
+revision = [0x11, "u32"]
+
+# Modules run to the end of the file. The length counts this record.
+[record.module]
+size = 0x16
+[record.module.fields]
+name = [0x00, "16s"]
+major = [0x10, "u8"]
+minor = [0x11, "u8"]
+length = [0x12, "u32"]
+
+[record.cia]
+size = 0x30
+[record.cia.fields]
+pra = [0x00, "u8"]
+prb = [0x01, "u8"]
+ddra = [0x02, "u8"]
+ddrb = [0x03, "u8"]
+ta = [0x04, "u16"]
+tb = [0x06, "u16"]
+tod = [0x08, "u8[4]"]
+sdr = [0x0C, "u8"]
+icr_mask = [0x0D, "u8"]
+cra = [0x0E, "u8"]
+crb = [0x0F, "u8"]
+ta_latch = [0x10, "u16"]
+tb_latch = [0x12, "u16"]
+icr = [0x14, "u8"]
+tod_alarm = [0x17, "u8[4]"]
+ta_state = [0x29, "u16"]
+tb_state = [0x2B, "u16"]
+irq = [0x2F, "u8"]
+
+# x64sc's.
+[record.vic]
+size = 0x759
+[record.vic.fields]
+model = [0x000, "u8"]
+regs = [0x001, "64s"]
+raster_cycle = [0x041, "u32"]
+raster_line = [0x049, "u32"]
+irq_status = [0x04E, "u8"]
+raster_compare = [0x04F, "u32"]
+allow_bad_lines = [0x2B5, "u8"]
+sprite_dma = [0x2F0, "u8"]
+colour = [0x2F9, "1024s"]
+[record.vic.parts]
+sprites = { record = "sprite", at = 0x6F9, count = 8 }
+
+[record.sprite]
+size = 0x0C
+[record.sprite.fields]
+mc = [0x04, "u8"]
+mcbase = [0x05, "u8"]
+exp_flop = [0x07, "u8"]
+
+[record.sid]
+size = 0x24
+[record.sid.fields]
+sid_regs = [0x04, "32s"]
+
+# SID2 to SID8.
+[record.extra_sid]
+size = 0x22
+[record.extra_sid.fields]
+base = [0x00, "u16"]
+sid_regs = [0x02, "32s"]
+
+[record.reu]
+size = 0x14
+[record.reu.fields]
+size_kb = [0x00, "u32"]
+reu_regs = [0x04, "11s"]
+[record.reu.parts]
+ram = { bytes = "rest" }
+
+[values.model]
+pal_6569 = 0
+pal_8565 = 1
+pal_6569r1 = 2
+ntsc_6567 = 3
+ntsc_8562 = 4
+
+# The record of each module, and the versions that have it.
+[module]
+CIA1 = { record = "cia", major = 2, minor = [2, 5] }
+CIA2 = { record = "cia", major = 2, minor = [2, 5] }
+"VIC-II" = { record = "vic", major = 1, minor = [3, 3] }
+SID = { record = "sid", major = 1, minor = [5, 5] }
+SID2 = { record = "extra_sid", major = 1, minor = [5, 5] }
+SID3 = { record = "extra_sid", major = 1, minor = [5, 5] }
+SID4 = { record = "extra_sid", major = 1, minor = [5, 5] }
+SID5 = { record = "extra_sid", major = 1, minor = [5, 5] }
+SID6 = { record = "extra_sid", major = 1, minor = [5, 5] }
+SID7 = { record = "extra_sid", major = 1, minor = [5, 5] }
+SID8 = { record = "extra_sid", major = 1, minor = [5, 5] }
+REU1764 = { record = "reu", major = 0, minor = [0, 0] }

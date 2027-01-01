@@ -1,0 +1,86 @@
+# CBM DOS disk images: D64, D71 and D81.
+source = "https://vice-emu.sourceforge.io/vice_17.html"
+endian = "little"
+
+# A directory sector holds its link, then eight entries every 32 bytes.
+[record.entry]
+size = 0x1E
+[record.entry.fields]
+file_type = [0x00, "u8"]
+track = [0x01, "u8"]
+sector = [0x02, "u8"]
+name = [0x03, "16s"]
+side_track = [0x13, "u8"]
+side_sector = [0x14, "u8"]
+record_length = [0x15, "u8"]
+blocks = [0x1C, "u16"]
+
+[values.file_type]
+del = 0
+seq = 1
+prg = 2
+usr = 3
+rel = 4
+
+[bits.file_type]
+locked = 0x40
+closed = 0x80
+
+# Zones are tracks and the sectors on each, from track 1. The header sector is sector 0 of
+# the directory's track; label is where its name, ID and DOS type start. Each row of bam
+# covers a run of tracks: where the first one's free count and bitmap are, as sector and
+# offset, and the distance to the next one's.
+[disk.d64]
+zones = [[17, 21], [7, 19], [6, 18], [5, 17]]
+directory = [18, 1]
+label = 0x90
+label_size = 27
+start = [18, 1, 0x41, 0x00]
+dos = "2A"
+interleave = 10
+directory_interleave = 3
+bam = [{ tracks = [1, 35], count = [[18, 0], 0x04, 4], bitmap = [[18, 0], 0x05, 4], bytes = 3 }]
+
+# Tracks past 35 as Dolphin DOS keeps them.
+[disk.d64-40]
+base = "d64"
+zones = [[17, 21], [7, 19], [6, 18], [10, 17]]
+bam = [
+  { tracks = [1, 35], count = [[18, 0], 0x04, 4], bitmap = [[18, 0], 0x05, 4], bytes = 3 },
+  { tracks = [36, 40], count = [[18, 0], 0xAC, 4], bitmap = [[18, 0], 0xAD, 4], bytes = 3 },
+]
+
+[disk.d64-42]
+base = "d64"
+zones = [[17, 21], [7, 19], [6, 18], [12, 17]]
+bam = [
+  { tracks = [1, 35], count = [[18, 0], 0x04, 4], bitmap = [[18, 0], 0x05, 4], bytes = 3 },
+  { tracks = [36, 42], count = [[18, 0], 0xAC, 4], bitmap = [[18, 0], 0xAD, 4], bytes = 3 },
+]
+
+[disk.d71]
+base = "d64"
+zones = [[17, 21], [7, 19], [6, 18], [5, 17], [17, 21], [7, 19], [6, 18], [5, 17]]
+start = [18, 1, 0x41, 0x80]
+interleave = 6
+reserved = [53]
+bam = [
+  { tracks = [1, 35], count = [[18, 0], 0x04, 4], bitmap = [[18, 0], 0x05, 4], bytes = 3 },
+  { tracks = [36, 70], count = [[18, 0], 0xDD, 1], bitmap = [[53, 0], 0x00, 3], bytes = 3 },
+]
+
+[disk.d81]
+zones = [[80, 40]]
+directory = [40, 3]
+label = 0x04
+label_size = 25
+start = [40, 3, 0x44, 0x00]
+dos = "3D"
+interleave = 1
+directory_interleave = 1
+# Each BAM sector's link and version, its disk ID and its I/O flags.
+bam_start = [[40, 1, [40, 2, 0x44, 0xBB], 0xC0], [40, 2, [0, 255, 0x44, 0xBB], 0xC0]]
+bam = [
+  { tracks = [1, 40], count = [[40, 1], 0x10, 6], bitmap = [[40, 1], 0x11, 6], bytes = 5 },
+  { tracks = [41, 80], count = [[40, 2], 0x10, 6], bitmap = [[40, 2], 0x11, 6], bytes = 5 },
+]

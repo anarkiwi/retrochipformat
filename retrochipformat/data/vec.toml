@@ -1,0 +1,12 @@
+# Vectrex cartridges.
+source = "http://www.playvectrex.com/designit/chrissalo/bios.asm"
+endian = "big"
+
+# The system ROM runs a cartridge whose signature and mark match, whatever its year.
+[record.header]
+size = 0x0D
+[record.header.fields]
+magic = [0x00, "6s", "g GCE "]
+year = [0x06, "4s"]
+mark = [0x0A, "u8", 0x80]
+music = [0x0B, "u16"]

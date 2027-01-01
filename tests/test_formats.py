@@ -89,6 +89,15 @@ def test_a78():
     assert node["controllers"] == (0, target.values["controllers"]["savekey"])
 
 
+def test_vectrex():
+    data = b"g GCE 1998\x80\xfd\x0d" + bytes(20)
+    node = layout("vec").read(data)
+    assert node["year"] == b"1998" and node["music"] == 0xFD0D
+    for wrong in (b"g GCX" + data[5:], data[:10] + data[11:]):
+        with pytest.raises(FormatError):
+            layout("vec").read(wrong)
+
+
 def _ay(blocks=((0x8000, 3, b"abc"), (0xFFFE, 3, b"xyz")), init=0):
     """One song: header, song, data, points, blocks with their end mark, name, block bytes."""
     rec = layout("ay").records

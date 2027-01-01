@@ -9,8 +9,11 @@ TOML file naming its records, fields, constants and how its parts are found.
 | TAP tapes | `tap.read`, `tap.write` (needs numpy) | `tap` |
 | T64 tape containers | `t64.read` | `t64` |
 | PC64 files (`.p00`) | `layout("p00")` | `p00` |
+| D64, D71 and D81 disks | `disk.read_directory`, `disk.read_files`, `disk.new`, `disk.write_file` | `cbmdos` (directory entries) |
+| VICE snapshots | `vsf.read`, `vsf.chip` | `vsf` |
 | AY/EMUL music | `ay.read` | `ay` |
 | Atari 7800 cartridges (`.a78`) | `layout("a78")` | `a78` |
+| Vectrex cartridges | `layout("vec")` | `vec` |
 
 PSID and RSID are in [pypsid](https://github.com/anarkiwi/pypsid), and the
 machines' hardware is in [retrochipmap](https://github.com/anarkiwi/retrochipmap).
@@ -44,7 +47,7 @@ mine.records["header"].pack(version=2)
 `no_std`, without dependencies or allocation: one struct per record.
 
 ```toml
-retrochipformat = { git = "https://github.com/anarkiwi/retrochipformat", tag = "v0.1.0" }
+retrochipformat = { git = "https://github.com/anarkiwi/retrochipformat", tag = "v0.2.0" }
 ```
 
 ```rust

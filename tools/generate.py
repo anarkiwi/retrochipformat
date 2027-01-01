@@ -21,8 +21,14 @@ def _rust_type(field):
 def _literal(value):
     if isinstance(value, int):
         return str(value)
+    if isinstance(value, tuple):
+        return f"[{', '.join(map(str, value))}]"
     text = "".join(chr(b) if 32 <= b < 127 else f"\\x{b:02x}" for b in value)
     return f'*b"{text}"'
+
+
+def _item(at, width):
+    return f"{at} + i" if width == 1 else f"{at} + {width} * i"
 
 
 def _get(field, order):
@@ -33,10 +39,7 @@ def _get(field, order):
     width = field.size // (field.count or 1)
     if field.count is None:
         return f"{kind}::from_{order}_bytes(bytes(data, {at}))"
-    items = (
-        f"{kind}::from_{order}_bytes(bytes(data, {at + i * width}))" for i in range(field.count)
-    )
-    return f"[{', '.join(items)}]"
+    return f"core::array::from_fn(|i| {kind}::from_{order}_bytes(bytes(data, {_item(at, width)})))"
 
 
 def _put(field, order):
@@ -44,10 +47,12 @@ def _put(field, order):
     if field.kind == "bytes":
         return [f"put(&mut out, {at}, &self.{field.name});"]
     width = field.size // (field.count or 1)
-    places = [""] if field.count is None else [f"[{i}]" for i in range(field.count)]
+    if field.count is None:
+        return [f"put(&mut out, {at}, &self.{field.name}.to_{order}_bytes());"]
     return [
-        f"put(&mut out, {at + i * width}, &self.{field.name}{place}.to_{order}_bytes());"
-        for i, place in enumerate(places)
+        f"for (i, value) in self.{field.name}.iter().enumerate() {{",
+        f"    put(&mut out, {_item(at, width)}, &value.to_{order}_bytes());",
+        "}",
     ]
 
 
@@ -96,6 +101,9 @@ def _numbers(target):
         f"pub const {field.upper()}_{name.upper()}: {kinds[field]} = {value};"
         for field, rows in (*target.values.items(), *target.bits.items())
         for name, value in rows.items()
+    ] + [
+        f"pub const {name.upper()}: {_rust_type(field)} = {_literal(field.default())};"
+        for name, field in target.constants.items()
     ]
 
 

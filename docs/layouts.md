@@ -28,6 +28,9 @@ first = 1
 
 [bits.rows]                      # the flags of a field, by name
 packed = 0x8000
+
+[constants]                      # the format's other numbers, each with its type
+clock_hz = ["u32", 40_000_000]
 ```
 
 ## Fields
@@ -52,7 +55,12 @@ holds the part, such as `"rows"`, with a constant added, such as `"last+1"`.
 | `bytes` | length, `"rest"` of the file, or `"text"` up to a zero byte | |
 | `count` | how many records; `"rest"` fills the file | one record, not a list |
 | `stop` | a field of the repeated record that is zero in the one after the last | |
-| `step` | distance to the next record; may be a field of the repeated record | its size |
+| `step` | distance to the next record; may be a field of the repeated record, with a constant added | its size |
+
+## Constants
+
+`Layout.constant(name)` is an integer, a tuple for an array type such as `"u8[16]"`,
+or bytes. Rust has each as a `const` of its type.
 
 ## Other tables
 

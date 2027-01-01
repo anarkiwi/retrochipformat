@@ -1,0 +1,60 @@
+# KryoFlux stream files, one for each track and side.
+source = "https://kryoflux.com/?page=kf_formats"
+endian = "little"
+
+# An out-of-band block, which does not count in stream positions. The eof block's length is
+# not one.
+[record.block]
+size = 0x04
+[record.block.fields]
+op = [0x00, "u8", 0x0D]
+kind = [0x01, "u8"]
+length = [0x02, "u16"]
+[record.block.parts]
+payload = { bytes = "length" }
+
+[record.index]
+size = 0x0C
+[record.index.fields]
+position = [0x00, "u32"]
+sample_counter = [0x04, "u32"]
+index_counter = [0x08, "u32"]
+
+[record.stream_info]
+size = 0x08
+[record.stream_info.fields]
+position = [0x00, "u32"]
+milliseconds = [0x04, "u32"]
+
+[record.stream_end]
+size = 0x08
+[record.stream_end.fields]
+position = [0x00, "u32"]
+result = [0x04, "u32"]
+
+# info is text, such as "sck=24027428.5714285, ick=3003428.57142857".
+[values.kind]
+stream_info = 1
+index = 2
+stream_end = 3
+info = 4
+eof = 13
+
+[values.result]
+ok = 0
+buffering = 1
+no_index = 2
+
+# The other codes of the stream. One up to flux2_last is the high byte of an interval and
+# flux3 comes before both its bytes. One from flux1_first is an interval itself. ovl16 adds
+# 0x10000 to the next. nop2 and nop3 skip one and two bytes. The sample clock is a fraction of
+# hertz.
+[constants]
+flux2_last = ["u8", 0x07]
+nop1 = ["u8", 0x08]
+nop2 = ["u8", 0x09]
+nop3 = ["u8", 0x0A]
+ovl16 = ["u8", 0x0B]
+flux3 = ["u8", 0x0C]
+flux1_first = ["u8", 0x0E]
+sample_clock = ["u32[2]", [1_345_536_000, 56]]

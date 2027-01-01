@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "retrochipformat"
-version = "0.3.1"
+version = "0.4.0"
 description = "Binary file layouts of retro machines: cartridge, disk, tape, snapshot and music files"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-keywords = ["crt", "d64", "tap", "t64", "p00", "a78", "ay", "c64", "atari7800", "spectrum", "file-format"]
+keywords = ["crt", "d64", "g64", "nib", "scp", "p64", "imd", "tap", "t64", "p00", "a78", "ay", "c64", "atari7800", "spectrum", "file-format"]
 classifiers = [
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",

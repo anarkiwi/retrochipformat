@@ -1,0 +1,34 @@
+# Commodore GCR, as the 1541 and 1571 write it.
+source = "https://vice-emu.sourceforge.io/vice_17.html"
+endian = "little"
+
+# The blocks of a sector before they are encoded. A checksum is the exclusive or of what it
+# covers: here sector to id1.
+[record.header]
+size = 0x08
+[record.header.fields]
+block = [0x00, "u8", 0x08]
+checksum = [0x01, "u8"]
+sector = [0x02, "u8"]
+track = [0x03, "u8"]
+id2 = [0x04, "u8"]
+id1 = [0x05, "u8"]
+pad = [0x06, "u8[2]"]
+
+[record.data]
+size = 0x104
+[record.data.fields]
+block = [0x00, "u8", 0x07]
+body = [0x01, "256s"]
+checksum = [0x101, "u8"]
+pad = [0x102, "u8[2]"]
+
+# codes has the five bits of each nibble. The last three are by speed zone: its first track,
+# its sectors and the clocks in one of its bits.
+[constants]
+codes = ["u8[16]", [0x0A, 0x0B, 0x12, 0x13, 0x0E, 0x0F, 0x16, 0x17, 0x09, 0x19, 0x1A, 0x1B, 0x0D, 0x1D, 0x1E, 0x15]]
+sync_bits = ["u8", 10]
+clock_hz = ["u32", 16_000_000]
+zone_first_track = ["u8[4]", [31, 25, 18, 1]]
+zone_sectors = ["u8[4]", [17, 18, 19, 21]]
+zone_bit_clocks = ["u8[4]", [64, 60, 56, 52]]

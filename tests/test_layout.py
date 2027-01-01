@@ -22,6 +22,9 @@ size = 4
 [record.entry.fields]
 length = [0, "u16"]
 colours = [2, "u8[2]"]
+[constants]
+end = ["2s", "OK"]
+pair = ["u16[2]", [1, 2]]
 """
 
 
@@ -38,6 +41,14 @@ def test_reads_fields_and_parts(demo):
     assert demo.name == "demo" and node["magic"] == b"LOAD" and node["version"] == -1
     assert [(e.at, e["colours"]) for e in node["entries"]] == [(12, (1, 2)), (18, (3, 4))]
     assert node["text_at"] == 20 and node["text"] == b"\x03\x04end"
+
+
+def test_constants_and_step_terms(tmp_path, demo):
+    assert demo.constant("end") == b"OK" and demo.constant("pair") == (1, 2) and not demo.extra
+    path = tmp_path / "gap.toml"
+    path.write_text(DEMO.replace('step = "length"', 'step = "length+2"'), "utf-8")
+    data = b"LOAD\0\0\x01\0\0\0\0\0" + b"\x04\0\x01\x02??" + b"\x04\0\x03\x04"
+    assert [e.at for e in load(path).read(data)["entries"]] == [12, 18]
 
 
 def test_packs_what_it_unpacks(demo):
@@ -92,6 +103,9 @@ def test_read_is_strict(demo, data):
         ('"rel16"', '"rel16[2]"'),
         ("rows+1", "lines"),
         ('step = "length"', 'step = "lenght"'),
+        ('step = "length"', 'step = "length-1"'),
+        ('step = "length"', 'stop = "length+1"'),
+        ('["2s", "OK"]', '["3s", "OK"]'),
         ('step = "length"', 'stride = "length"'),
         ('record = "entry"', 'record = "row"'),
         ('bytes = "text"', 'bytes = "text", record = "entry"'),
@@ -108,7 +122,9 @@ def test_bad_layouts_are_refused(tmp_path, old, new):
 
 
 def test_packaged_layouts():
-    assert names() == ("a78", "ay", "cbmdos", "crt", "p00", "t64", "tap", "vec", "vsf")
+    assert names() == tuple(
+        "a78 ay cbmdos crt g64 gcr imd kryoflux mfm nib p00 p64 scp t64 tap vec vsf".split()
+    )
     for name in names():
         target = layout(name)
         assert isinstance(target, Layout) and target.source.startswith("http")
@@ -120,7 +136,7 @@ def test_packaged_layouts():
 
 
 def test_identify_prefers_the_longest_signature():
-    for name in {*names()} - {"cbmdos"}:
+    for name in {*names()} - {"cbmdos", "gcr", "kryoflux", "mfm"}:
         header = layout(name).root
         assert identify(header.pack()) == name
     assert identify(b"C64S tape image file") == "t64"

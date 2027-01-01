@@ -1,0 +1,55 @@
+# ImageDisk sector images.
+source = "http://www.classiccmp.org/dunfield/img/index.htm"
+endian = "little"
+
+# Text up to an eof byte. Tracks follow to the end of the file.
+[record.header]
+size = 0x04
+[record.header.fields]
+magic = [0x00, "4s", "IMD "]
+
+# Maps follow, with an entry for each sector: its number, its cylinder and its head as the
+# flags of head say, and its size as u16 if size_code is size_table. Any other size_code is a
+# size of 128 << size_code. The sectors come last.
+[record.track]
+size = 0x05
+[record.track.fields]
+mode = [0x00, "u8"]
+cylinder = [0x01, "u8"]
+head = [0x02, "u8"]
+count = [0x03, "u8"]
+size_code = [0x04, "u8"]
+
+# The sector's bytes follow, or the one byte a compressed sector repeats.
+[record.sector]
+size = 0x01
+[record.sector.fields]
+kind = [0x00, "u8"]
+
+[values.mode]
+fm_500k = 0
+fm_300k = 1
+fm_250k = 2
+mfm_500k = 3
+mfm_300k = 4
+mfm_250k = 5
+
+[values.kind]
+unavailable = 0
+normal = 1
+compressed = 2
+deleted = 3
+deleted_compressed = 4
+error = 5
+error_compressed = 6
+deleted_error = 7
+deleted_error_compressed = 8
+
+[bits.head]
+number = 0x3F
+head_map = 0x40
+cylinder_map = 0x80
+
+[constants]
+eof = ["u8", 0x1A]
+size_table = ["u8", 0xFF]

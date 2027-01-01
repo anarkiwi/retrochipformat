@@ -1,0 +1,78 @@
+# SuperCard Pro flux images.
+source = "http://www.cbmstuff.com/downloads/scp/scp_image_specs.txt"
+endian = "little"
+
+# tracks are the positions of the track records, or 0. The checksum is the sum of every byte
+# after it, or 0 in a writable image. A width of 0 is 16 bits.
+[record.header]
+size = 0x2B0
+[record.header.fields]
+magic = [0x00, "3s", "SCP"]
+version = [0x03, "u8"]
+disk_type = [0x04, "u8"]
+revolutions = [0x05, "u8"]
+first = [0x06, "u8"]
+last = [0x07, "u8"]
+flags = [0x08, "u8"]
+width = [0x09, "u8"]
+heads = [0x0A, "u8"]
+resolution = [0x0B, "u8"]
+checksum = [0x0C, "u32"]
+tracks = [0x10, "u32[168]"]
+
+# A revolution record follows for each of the header's revolutions.
+[record.track]
+size = 0x04
+[record.track.fields]
+magic = [0x00, "3s", "TRK"]
+number = [0x03, "u8"]
+
+# flux_at is from the track record. Its words are big-endian. A zero carries 2**width ticks into the
+# next interval.
+[record.revolution]
+size = 0x0C
+[record.revolution.fields]
+ticks = [0x00, "u32"]
+count = [0x04, "u32"]
+flux_at = [0x08, "u32"]
+
+# Chunks may follow the header under this tag.
+[record.extension]
+size = 0x08
+[record.extension.fields]
+magic = [0x00, "4s", "EXTS"]
+length = [0x04, "u32"]
+
+[record.chunk]
+size = 0x08
+[record.chunk.fields]
+tag = [0x00, "4s"]
+length = [0x04, "u32"]
+
+# The WRSP chunk: each track's write splice, in ticks from its index, or 0.
+[record.splices]
+size = 0x2A4
+[record.splices.fields]
+splice_flags = [0x00, "u32"]
+splices = [0x04, "u32[168]"]
+
+# An extended image's table of tracks is at 0x80.
+[bits.flags]
+indexed = 0x01
+tpi_96 = 0x02
+rpm_360 = 0x04
+normalized = 0x08
+writable = 0x10
+footer = 0x20
+extended = 0x40
+other_creator = 0x80
+
+[values.heads]
+both = 0
+lower = 1
+upper = 2
+
+# The ticks a second at resolution 0. Resolution n divides them by n + 1.
+[constants]
+clock_hz = ["u32", 40_000_000]
+splices_tag = ["4s", "WRSP"]

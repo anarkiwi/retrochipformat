@@ -76,10 +76,7 @@ impl Header {
             title: bytes(data, 17),
             size: u32::from_be_bytes(bytes(data, 49)),
             cart_type: u16::from_be_bytes(bytes(data, 53)),
-            controllers: [
-                u8::from_be_bytes(bytes(data, 55)),
-                u8::from_be_bytes(bytes(data, 56)),
-            ],
+            controllers: core::array::from_fn(|i| u8::from_be_bytes(bytes(data, 55 + i))),
             tv_type: u8::from_be_bytes(bytes(data, 57)),
             save_device: u8::from_be_bytes(bytes(data, 58)),
             passthrough: u8::from_be_bytes(bytes(data, 63)),
@@ -99,8 +96,9 @@ impl Header {
         put(&mut out, 17, &self.title);
         put(&mut out, 49, &self.size.to_be_bytes());
         put(&mut out, 53, &self.cart_type.to_be_bytes());
-        put(&mut out, 55, &self.controllers[0].to_be_bytes());
-        put(&mut out, 56, &self.controllers[1].to_be_bytes());
+        for (i, value) in self.controllers.iter().enumerate() {
+            put(&mut out, 55 + i, &value.to_be_bytes());
+        }
         put(&mut out, 57, &self.tv_type.to_be_bytes());
         put(&mut out, 58, &self.save_device.to_be_bytes());
         put(&mut out, 63, &self.passthrough.to_be_bytes());

@@ -60,6 +60,14 @@ Any other table is kept in `Layout.extra` for the format's module. `cbmdos.toml`
 has each disk's zones, label, BAM and interleave, and `vsf.toml` the record and
 versions of each module.
 
+## Character sets
+
+`data/text/petscii.toml` is not a layout. It has the 128 characters of each of
+the C64's two sets in screen code order, and the rule that gives a PETSCII
+code's screen code. `petscii.screen("vic20")` has the VIC-20's and PET's. The
+characters are those the Unicode proposal L2/19-025 assigns, except that
+PETSCII `$FF` is pi, as the KERNAL draws it.
+
 ## Reading and writing
 
 `Layout.read(data)` returns nested `Node` dictionaries of fields and parts, each

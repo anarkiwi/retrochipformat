@@ -14,6 +14,7 @@ TOML file naming its records, fields, constants and how its parts are found.
 | AY/EMUL music | `ay.read` | `ay` |
 | Atari 7800 cartridges (`.a78`) | `layout("a78")` | `a78` |
 | Vectrex cartridges | `layout("vec")` | `vec` |
+| PETSCII and screen codes | `petscii.PETSCII`, `petscii.SCREEN`, `petscii.ascii_table` | `petscii` |
 
 PSID and RSID are in [pypsid](https://github.com/anarkiwi/pypsid), and the
 machines' hardware is in [retrochipmap](https://github.com/anarkiwi/retrochipmap).
@@ -47,7 +48,7 @@ mine.records["header"].pack(version=2)
 `no_std`, without dependencies or allocation: one struct per record.
 
 ```toml
-retrochipformat = { git = "https://github.com/anarkiwi/retrochipformat", tag = "v0.2.0" }
+retrochipformat = { git = "https://github.com/anarkiwi/retrochipformat", tag = "v0.3.0" }
 ```
 
 ```rust

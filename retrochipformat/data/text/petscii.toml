@@ -1,0 +1,37 @@
+# PETSCII and screen codes of the C64 and C128.
+source = "https://www.unicode.org/L2/L2019/19025-aux-mappings.zip"
+
+# The screen code of the first of each 32 PETSCII codes, -1 for control codes.
+blocks = [-1, 0x20, 0x00, 0x40, -1, 0x60, 0x40, 0x60]
+
+# PETSCII codes the KERNAL's screen editor ($E7D6) draws as another than their block's.
+[exceptions]
+0xFF = 0x5E
+
+# The character of each screen code $00-$7F. $80-$FF are the same, reversed.
+[glyphs]
+# Capitals and graphics.
+upper = [
+  '''@ABCDEFGHIJKLMNOPQRSTUVWXYZ[£]↑←''',
+  ''' !"#$%&'()*+,-./0123456789:;<=>?''',
+  '''─♠🭲🭸🭷🭶🭺🭱🭴╮╰╯🭼╲╱🭽🭾•🭻♥🭰╭╳○♣🭵♦┼🮌│π◥''',
+  ''' ▌▄▔▁▏▒▕🮏◤🮇├▗└┐▂┌┴┬┤▎▍🮈🮂🮃▃🭿▖▝┘▘▚''',
+]
+# Small letters and capitals.
+lower = [
+  '''@abcdefghijklmnopqrstuvwxyz[£]↑←''',
+  ''' !"#$%&'()*+,-./0123456789:;<=>?''',
+  '''─ABCDEFGHIJKLMNOPQRSTUVWXYZ┼🮌│🮖🮘''',
+  ''' ▌▄▔▁▏▒▕🮏🮙🮇├▗└┐▂┌┴┬┤▎▍🮈🮂🮃▃✓▖▝┘▘▚''',
+]
+
+# The VIC-20's and PET's characters that differ, by screen code.
+[variants.vic20]
+upper = { 0x1C = '\' }
+lower = { 0x1C = '\', 0x5E = '🮕' }
+
+# ASCII for characters at the places of ASCII ones.
+[ascii]
+"£" = '\'
+"↑" = "^"
+"←" = "_"

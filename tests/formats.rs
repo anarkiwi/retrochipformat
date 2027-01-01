@@ -1,4 +1,4 @@
-use retrochipformat::{a78, ay, crt, tap};
+use retrochipformat::{a78, ay, crt, petscii, tap};
 
 #[test]
 fn records_round_trip() {
@@ -29,4 +29,18 @@ fn constants_and_length_are_checked() {
 fn pointers_are_signed_distances() {
     let song = ay::Song::parse(&[0xFF, 0xFE, 0, 2]).unwrap();
     assert_eq!((song.name_at, song.data_at), (-2, 2));
+}
+
+#[test]
+fn petscii_reaches_both_sets() {
+    let code = |petscii: u8| petscii::SCREEN_CODES[petscii as usize].unwrap() as usize;
+    assert_eq!(
+        (petscii::UPPER[code(0x41)], petscii::LOWER[code(0x41)]),
+        ('A', 'a')
+    );
+    assert_eq!(
+        (petscii::UPPER[code(0xFF)], petscii::LOWER[code(0xC1)]),
+        ('π', 'A')
+    );
+    assert!(petscii::SCREEN_CODES[13].is_none());
 }

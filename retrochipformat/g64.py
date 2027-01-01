@@ -68,8 +68,10 @@ def read(data) -> G64:
 
 
 def _pack_zones(zones, size):
-    rows = zip(*[iter(zones.ljust((size + 3) // 4 * 4, b"\0"))] * 4)
-    return bytes(sum(zone << shift for zone, shift in zip(row, _SHIFTS)) for row in rows)
+    length = (size + 3) // 4
+    zones = zones.ljust(4 * length, b"\0")
+    packed = sum(int.from_bytes(zones[i::4]) << shift for i, shift in enumerate(_SHIFTS))
+    return packed.to_bytes(length)
 
 
 def write(image: G64) -> bytes:
@@ -93,13 +95,14 @@ def write(image: G64) -> bytes:
             raise FormatError(f"no halftrack {halftrack} on side {side}")
         offsets[entry] = at + len(tracks) * (_TRACK.size + size)
         tracks.append(_TRACK.pack(length=len(data)) + bytes(data).ljust(size, b"\0"))
-        zones = [speed] if isinstance(speed, int) else speed
-        if not all(0 <= zone <= 3 for zone in zones) or len(zones) not in (1, len(data)):
-            raise FormatError(f"halftrack {halftrack} on side {side}: bad speed zones")
         if isinstance(speed, int):
-            speeds[entry] = speed
+            speeds[entry], valid = speed, 0 <= speed <= 3
         else:
-            maps.append((entry, _pack_zones(bytes(speed), size)))
+            valid = len(speed) == len(data) and max(speed, default=0) <= 3
+        if not valid:
+            raise FormatError(f"halftrack {halftrack} on side {side}: bad speed zones")
+        if not isinstance(speed, int):
+            maps.append((entry, _pack_zones(speed, size)))
     at += len(tracks) * (_TRACK.size + size)
     for entry, packed in maps:
         speeds[entry] = at

@@ -1,0 +1,46 @@
+# AY/EMUL files: Z80 music routines for the AY-3-8912.
+source = "https://github.com/anarkiwi/deity-informant/blob/v0.109.0/deity_informant/ay.py"
+endian = "big"
+
+[record.header]
+size = 0x14
+[record.header.fields]
+magic = [0x00, "8s", "ZXAYEMUL"]
+last_song = [0x10, "u8"]
+songs_at = [0x12, "rel16"]
+[record.header.parts]
+songs = { record = "song", at = "songs_at", count = "last_song+1" }
+
+[record.song]
+size = 4
+[record.song.fields]
+name_at = [0, "rel16"]
+data_at = [2, "rel16"]
+[record.song.parts]
+name = { bytes = "text", at = "name_at" }
+data = { record = "data", at = "data_at" }
+
+[record.data]
+size = 14
+[record.data.fields]
+length = [4, "u16"]
+register = [8, "u16"]
+points_at = [10, "rel16"]
+blocks_at = [12, "rel16"]
+[record.data.parts]
+points = { record = "points", at = "points_at" }
+blocks = { record = "block", at = "blocks_at", stop = "start" }
+
+[record.points]
+size = 6
+[record.points.fields]
+stack = [0, "u16"]
+init = [2, "u16"]
+play = [4, "u16"]
+
+[record.block]
+size = 6
+[record.block.fields]
+start = [0, "u16"]
+size = [2, "u16"]
+data_at = [4, "rel16"]

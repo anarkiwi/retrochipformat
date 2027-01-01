@@ -1,0 +1,61 @@
+# retrochipformat
+
+Binary file layouts of retro machines, for Python and Rust. Each format is a
+TOML file naming its records, fields, constants and how its parts are found.
+
+| Format | Python | Rust |
+| --- | --- | --- |
+| CRT cartridges | `crt.read`, `crt.write` | `crt` |
+| TAP tapes | `tap.read`, `tap.write` (needs numpy) | `tap` |
+| T64 tape containers | `t64.read` | `t64` |
+| PC64 files (`.p00`) | `layout("p00")` | `p00` |
+| AY/EMUL music | `ay.read` | `ay` |
+| Atari 7800 cartridges (`.a78`) | `layout("a78")` | `a78` |
+
+PSID and RSID are in [pypsid](https://github.com/anarkiwi/pypsid), and the
+machines' hardware is in [retrochipmap](https://github.com/anarkiwi/retrochipmap).
+
+## Python
+
+```sh
+pip install retrochipformat          # or retrochipformat[numpy] for TAP
+```
+
+```python
+from retrochipformat import crt, identify, layout, load
+
+image = open("game.crt", "rb").read()
+identify(image)                                # "crt"
+cart = crt.read(image)
+cart.hw_type == crt.HW_TYPES["ocean"]
+crt.write(cart)
+
+a78 = layout("a78")
+game = a78.read(open("game.a78", "rb").read())
+game["title"], game["rom"]
+bool(game["tv_type"] & a78.bits["tv_type"]["pal"])
+
+mine = load("save_game.toml")                  # your own format
+mine.records["header"].pack(version=2)
+```
+
+## Rust
+
+`no_std`, without dependencies or allocation: one struct per record.
+
+```toml
+retrochipformat = { git = "https://github.com/anarkiwi/retrochipformat", tag = "v0.1.0" }
+```
+
+```rust
+use retrochipformat::a78::{Header, TV_TYPE_PAL};
+
+fn is_pal(image: &[u8]) -> Option<bool> {
+    Some(Header::parse(image)?.tv_type & TV_TYPE_PAL != 0)
+}
+```
+
+## Documentation
+
+- [Layout files](docs/layouts.md)
+- [Development](docs/development.md)

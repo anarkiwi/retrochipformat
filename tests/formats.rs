@@ -1,0 +1,32 @@
+use retrochipformat::{a78, ay, crt, tap};
+
+#[test]
+fn records_round_trip() {
+    let mut data = [0; a78::Header::SIZE + 4];
+    data[1..10].copy_from_slice(b"ATARI7800");
+    data[0x33] = 1;
+    data[0x37..0x3A].copy_from_slice(&[2, 1, 1]);
+    let header = a78::Header::parse(&data).unwrap();
+    assert_eq!((header.size, header.controllers), (256, [2, 1]));
+    assert_eq!(header.controllers[0], a78::CONTROLLERS_LIGHTGUN);
+    assert_eq!(header.tv_type & a78::TV_TYPE_PAL, 1);
+    assert_eq!(header.to_bytes(), data[..a78::Header::SIZE]);
+}
+
+#[test]
+fn constants_and_length_are_checked() {
+    assert!(crt::Chip::parse(b"CHIP").is_none());
+    assert!(crt::Chip::parse(&[0; 16]).is_none());
+    let mut data = [0; tap::Header::SIZE];
+    for magic in tap::Header::MAGIC {
+        data[..12].copy_from_slice(&magic);
+        data[16] = 7;
+        assert_eq!(tap::Header::parse(&data).unwrap().length, 7);
+    }
+}
+
+#[test]
+fn pointers_are_signed_distances() {
+    let song = ay::Song::parse(&[0xFF, 0xFE, 0, 2]).unwrap();
+    assert_eq!((song.name_at, song.data_at), (-2, 2));
+}

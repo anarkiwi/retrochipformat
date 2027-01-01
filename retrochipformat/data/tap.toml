@@ -1,0 +1,28 @@
+# TAP cassette images.
+source = "https://vice-emu.sourceforge.io/vice_17.html"
+endian = "little"
+
+[record.header]
+size = 0x14
+[record.header.fields]
+magic = [0x00, "12s", ["C64-TAPE-RAW", "C16-TAPE-RAW"]]
+version = [0x0C, "u8"]
+platform = [0x0D, "u8"]
+video = [0x0E, "u8"]
+length = [0x10, "u32"]
+[record.header.parts]
+data = { bytes = "length" }
+
+[values.platform]
+c64 = 0
+vic20 = 1
+c16 = 2
+pet = 3
+c5x0 = 4
+c6x0 = 5
+
+[values.video]
+pal = 0
+ntsc = 1
+old_ntsc = 2
+paln = 3

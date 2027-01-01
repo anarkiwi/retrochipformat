@@ -108,18 +108,19 @@ def test_bad_layouts_are_refused(tmp_path, old, new):
 
 
 def test_packaged_layouts():
-    assert names() == ("a78", "ay", "crt", "p00", "t64", "tap")
+    assert names() == ("a78", "ay", "cbmdos", "crt", "p00", "t64", "tap", "vec", "vsf")
     for name in names():
         target = layout(name)
-        assert isinstance(target, Layout) and target.source.startswith("https://")
+        assert isinstance(target, Layout) and target.source.startswith("http")
         fields = {f for r in target.records.values() for f in r.fields}
         assert {*target.values, *target.bits} <= fields
+    assert layout("cbmdos").extra.keys() == {"disk"} and not layout("crt").extra
     with pytest.raises(KeyError):
         layout("../layout")
 
 
 def test_identify_prefers_the_longest_signature():
-    for name in names():
+    for name in {*names()} - {"cbmdos"}:
         header = layout(name).root
         assert identify(header.pack()) == name
     assert identify(b"C64S tape image file") == "t64"

@@ -18,7 +18,10 @@ def _rust_type(field):
 
 
 def _literal(value):
-    return f'*b"{value.decode("latin-1")}"'.replace("\0", "\\0")
+    if isinstance(value, int):
+        return str(value)
+    text = "".join(chr(b) if 32 <= b < 127 else f"\\x{b:02x}" for b in value)
+    return f'*b"{text}"'
 
 
 def _get(field, order):
@@ -90,7 +93,7 @@ def _numbers(target):
     kinds = {f.name: WIDTHS.get(f.kind) for f in fields}
     return [
         f"pub const {field.upper()}_{name.upper()}: {kinds[field]} = {value};"
-        for field, rows in {**target.values, **target.bits}.items()
+        for field, rows in (*target.values.items(), *target.bits.items())
         for name, value in rows.items()
     ]
 

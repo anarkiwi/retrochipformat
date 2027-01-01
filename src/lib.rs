@@ -3,10 +3,13 @@
 
 pub mod a78;
 pub mod ay;
+pub mod cbmdos;
 pub mod crt;
 pub mod p00;
 pub mod t64;
 pub mod tap;
+pub mod vec;
+pub mod vsf;
 
 /// The `N` bytes at `at`, which a record's own length check has shown to be there.
 fn bytes<const N: usize>(data: &[u8], at: usize) -> [u8; N] {

@@ -54,10 +54,17 @@ holds the part, such as `"rows"`, with a constant added, such as `"last+1"`.
 | `stop` | a field of the repeated record that is zero in the one after the last | |
 | `step` | distance to the next record; may be a field of the repeated record | its size |
 
+## Other tables
+
+Any other table is kept in `Layout.extra` for the format's module. `cbmdos.toml`
+has each disk's zones, label, BAM and interleave, and `vsf.toml` the record and
+versions of each module.
+
 ## Reading and writing
 
 `Layout.read(data)` returns nested `Node` dictionaries of fields and parts, each
-with its position `at`. It is strict: anything outside the data, or a constant
+with its position `at`. A second argument names a record to read in place of the
+first. Reading is strict: anything outside the data, or a constant
 that differs, is a `FormatError`, which is a `ValueError`. The format modules
 accept the damage that real files are known to have.
 

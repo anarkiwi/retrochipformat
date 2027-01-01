@@ -11,7 +11,7 @@ pub struct Header {
 }
 impl Header {
     pub const SIZE: usize = 26;
-    pub const MAGIC: [[u8; 8]; 1] = [*b"C64File\0"];
+    pub const MAGIC: [[u8; 8]; 1] = [*b"C64File\x00"];
     /// The record `data` starts with, if all there and its constants match.
     pub fn parse(data: &[u8]) -> Option<Self> {
         let data = data.get(..Self::SIZE)?;

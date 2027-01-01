@@ -55,7 +55,7 @@ mine.records["header"].pack(version=2)
 `no_std`, without dependencies or allocation: one struct per record.
 
 ```toml
-retrochipformat = { git = "https://github.com/anarkiwi/retrochipformat", tag = "v0.4.0" }
+retrochipformat = { git = "https://github.com/anarkiwi/retrochipformat", tag = "v0.4.1" }
 ```
 
 ```rust
